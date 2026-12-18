@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Μάντεψε">
+<meta name="theme-color" content="#1f6f43">
+<link rel="apple-touch-icon" id="icon" href="">
+<title>Μάντεψε τον Ποδοσφαιριστή</title>
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#14201a;--mute:#5d6b62;--pitch:#1f6f43;--yes:#1f8a4c;--no:#d62828;--card-y:#f5c518;--line:#d9dfd6;--yesbg:#e3f3e8}
+@media (prefers-color-scheme:dark){:root{--bg:#101712;--card:#1a241d;--ink:#eef2ec;--mute:#9aa99f;--line:#2c3a30;--yesbg:#183423}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--pitch);color:#fff}
+header h1{font-size:17px;margin:0;font-weight:700}
+.ib{background:rgba(255,255,255,.18);border:0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:22px;cursor:pointer}
+.ib.ph{visibility:hidden}
+.score{display:flex;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.score div{flex:1;text-align:center;font-size:15px;color:var(--mute)}
+.score div.on{color:var(--pitch);font-weight:800}
+.score b{font-size:26px;min-width:90px;text-align:center;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h2{font-size:22px;margin:4px 0 14px}
+h3{font-size:16px;margin:18px 0 8px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px;margin:6px 0 12px}
+input:focus,textarea:focus{outline:2px solid var(--pitch);border-color:var(--pitch)}
+label{font-size:14px;color:var(--mute)}
+.btn{display:block;width:100%;font:inherit;font-weight:700;padding:15px;border:0;border-radius:12px;background:var(--pitch);color:#fff;cursor:pointer;margin:8px 0}
+.btn:disabled{opacity:.4}
+.btn.guess{background:var(--card-y);color:#241c00}
+.btn.ghost{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+.btn.danger{background:transparent;color:var(--no);border:1.5px solid var(--no)}
+.yes{display:flex;gap:10px;background:var(--yesbg);border-radius:12px;padding:11px 13px;margin:7px 0}
+.yes i{font-style:normal;color:var(--yes);font-weight:800}
+.mute{color:var(--mute);font-size:15px}
+.q{font-size:25px;font-weight:800;text-align:center;margin:36px 8px}
+.row{display:flex;gap:12px}
+.row .btn{padding:26px 0;font-size:24px}
+.btn.y{background:var(--yes)}.btn.n{background:var(--no)}
+.notice{background:var(--card-y);color:#241c00;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.trophy{font-size:64px;text-align:center;margin-top:24px}
+.modal{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;padding-top:env(safe-area-inset-top)}
+.rec{border-bottom:1px solid var(--line);padding:10px 0}
+.rec small{color:var(--mute)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.cols h3{margin:14px 0 4px}
+.yes.no{background:var(--nobg)}.yes.no i{color:var(--no)}
+.yes{font-size:15px}
+:root{--nobg:#fbe4e4}
+@media (prefers-color-scheme:dark){:root{--nobg:#3a1c1c}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Εικονίδιο για την Αρχική οθόνη
+(function(){try{var c=document.createElement('canvas');c.width=c.height=180;var x=c.getContext('2d');x.fillStyle='#1f6f43';x.fillRect(0,0,180,180);x.font='110px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('⚽',90,98);document.getElementById('icon').href=c.toDataURL('image/png')}catch(e){}})();
+
+var S={screen:'menu',step:0,secrets:['',''],turn:0,yes:[[],[]],no:[[],[]],pending:'',winner:null,notice:'',hist:false,tmpNames:null};
+var P={scores:[0,0],history:[],names:['Παίκτης 1','Παίκτης 2']};
+try{var raw=localStorage.getItem('fg');if(raw)P=JSON.parse(raw)}catch(e){}
+function save(){try{localStorage.setItem('fg',JSON.stringify(P))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nm(i){return (P.names[i]||'').trim()||('Παίκτης '+(i+1))}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function tokens(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ς/g,'σ').split(/[^\p{L}\p{N}]+/u).filter(Boolean)}
+function matches(a,b){var x=tokens(a),y=tokens(b);if(!x.length||!y.length)return false;
+  var sub=function(p,q){return p.every(function(t){return q.indexOf(t)>-1})};return sub(x,y)||sub(y,x)}
+
+function col(l,cls,title,icon){return '<div><h3>'+title+'</h3>'+(l.length?l.map(function(q){return '<div class="yes '+cls+'"><i>'+icon+'</i><span>'+esc(q)+'</span></div>'}).join(''):'<p class="mute">Καμία ακόμα.</p>')+'</div>'}
+function yesList(){var k=S.turn;return '<div class="cols">'+col(S.yes[k],'','ΝΑΙ','✓')+col(S.no[k],'no','ΟΧΙ','✗')+'</div>'}
+
+function view(){
+  var h='';
+  if(S.screen==='menu'){
+    h+='<h2>Πώς θέλετε να παίξετε;</h2><button class="btn" onclick="go(\'setup\')">📱 Στο ίδιο κινητό</button><p class="mute">Περνάτε το κινητό ο ένας στον άλλον.</p><a class="btn" href="online.html" style="text-align:center;text-decoration:none;margin-top:22px">🌐 Online (δύο κινητά)</a><p class="mute">Ο καθένας από το δικό του κινητό, με κωδικό δωματίου.</p>';
+  }else if(S.screen==='setup'){
+    var i=S.step;
+    h+='<h2>'+(i===0?'Νέο παιχνίδι':esc(nm(1))+', σειρά σου')+'</h2>';
+    if(i===0)h+='<label>Όνομα παίκτη 1</label><input id="n0" value="'+esc(P.names[0])+'"><label>Όνομα παίκτη 2</label><input id="n1" value="'+esc(P.names[1])+'">';
+    h+='<label>'+esc(i===0?'Παίκτης 1':nm(1))+': σκέψου έναν ποδοσφαιριστή (εν ενεργεία ή όχι)</label><input id="sec" type="password" autocomplete="off" placeholder="Ποδοσφαιριστής" enterkeyhint="done">';
+    h+='<p class="mute">Το όνομα κρύβεται. Μην το δείξεις στον αντίπαλο.'+(i===0?' Μετά δώσε το κινητό στον άλλον παίκτη.':'')+'</p>';
+    h+='<button class="btn" onclick="setupNext()">'+(i===0?'Επόμενος παίκτης':'Ξεκινάμε!')+'</button>';
+    if(i===0)h+='<button class="btn ghost" onclick="go(\'menu\')">Πίσω</button>';
+  }else if(S.screen==='review'){
+    if(S.notice)h+='<div class="notice">'+esc(S.notice)+' <b onclick="S.notice=\'\';render()" style="float:right;cursor:pointer">OK</b></div>';
+    h+='<h2>Σειρά του: '+esc(nm(S.turn))+'</h2>'+yesList()+'<p class="mute">Πάτα το βελάκι πάνω δεξιά για την επόμενη ερώτηση.</p><button class="btn guess" onclick="go(\'guess\')">ΜΑΝΤΕΨΕ</button>';
+  }else if(S.screen==='ask'){
+    h+='<h2>'+esc(nm(S.turn))+', κάνε την ερώτησή σου</h2><input id="q" placeholder="π.χ. Έχει παίξει στη Ρεάλ;" enterkeyhint="send"><button class="btn" onclick="sendQ()">Αποστολή</button>'+yesList();
+  }else if(S.screen==='answer'){
+    h+='<p class="mute" style="text-align:center;margin-top:20px">'+esc(nm(1-S.turn))+', απάντησε:</p><div class="q">«'+esc(S.pending)+'»</div><div class="row"><button class="btn y" onclick="ans(true)">ΝΑΙ</button><button class="btn n" onclick="ans(false)">ΟΧΙ</button></div>';
+  }else if(S.screen==='guess'){
+    h+='<h2>'+esc(nm(S.turn))+', ποιος είναι ο ποδοσφαιριστής;</h2><input id="g" placeholder="Όνομα ποδοσφαιριστή" enterkeyhint="done"><button class="btn" onclick="sendG()">Υποβολή</button><button class="btn ghost" onclick="go(\'review\')">Πίσω</button><p class="mute">Αν κάνεις λάθος, χάνεις τη σειρά σου.</p>';
+  }else if(S.screen==='result'){
+    h+='<div class="trophy">🏆</div><h2 style="text-align:center">Νικητής: '+esc(nm(S.winner))+'</h2><p style="text-align:center" class="mute">'+esc(nm(0))+' σκεφτόταν: <b>'+esc(S.secrets[0])+'</b><br>'+esc(nm(1))+' σκεφτόταν: <b>'+esc(S.secrets[1])+'</b></p><button class="btn" onclick="newGame()">Νέο παιχνίδι</button><button class="btn ghost" onclick="go(\'menu\')">Αρχικό μενού</button>';
+  }
+  return h;
+}
+
+function histView(){
+  var h='<header><h1>Ιστορικό</h1><button class="ib" onclick="S.hist=false;render()">✕</button></header><main>';
+  h+='<h2>'+esc(nm(0))+' '+P.scores[0]+' – '+P.scores[1]+' '+esc(nm(1))+'</h2>';
+  if(!P.history.length)h+='<p class="mute">Κανένα παιχνίδι ακόμα.</p>';
+  P.history.forEach(function(r){
+    h+='<div class="rec">'+esc(r.names[0])+': <b>'+esc(r.secrets[0])+'</b><br>'+esc(r.names[1])+': <b>'+esc(r.secrets[1])+'</b><br><small>Νικητής: '+esc(r.names[r.winner])+' · '+new Date(r.date).toLocaleString('el-GR',{dateStyle:'medium',timeStyle:'short'})+'</small></div>';
+  });
+  h+='<button class="btn danger" style="margin-top:24px" onclick="resetAll()">Μηδενισμός σκορ & ιστορικού</button></main>';
+  return h;
+}
+
+function render(){
+  var showScore=S.screen!=='setup'&&S.screen!=='menu';
+  var arrow=S.screen==='review'?'<button class="ib" onclick="go(\'ask\')" aria-label="Επόμενη ερώτηση">➜</button>':'<button class="ib ph"></button>';
+  var h='<header><button class="ib" onclick="S.hist=true;render()" aria-label="Ιστορικό">🕘</button><h1>Μάντεψε τον Ποδοσφαιριστή</h1>'+arrow+'</header>';
+  if(showScore){var on=S.screen!=='result';
+    h+='<div class="score"><div class="'+(on&&S.turn===0?'on':'')+'">'+esc(nm(0))+'</div><b>'+P.scores[0]+' – '+P.scores[1]+'</b><div class="'+(on&&S.turn===1?'on':'')+'">'+esc(nm(1))+'</div></div>';}
+  h+='<main>'+view()+'</main>';
+  if(S.hist)h+='<div class="modal">'+histView()+'</div>';
+  document.getElementById('app').innerHTML=h;
+  var f=document.getElementById('sec')||document.getElementById('q')||document.getElementById('g');
+  if(f){f.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();({sec:setupNext,q:sendQ,g:sendG})[f.id]()}});setTimeout(function(){f.focus()},50)}
+}
+
+function go(s){S.screen=s;render()}
+function setupNext(){
+  var s=val('sec');if(!s)return;
+  if(S.step===0){P.names=[val('n0')||'Παίκτης 1',val('n1')||'Παίκτης 2'];save();S.secrets[0]=s;S.step=1;render()}
+  else{S.secrets[1]=s;S.turn=P.history.length%2;S.yes=[[],[]];S.no=[[],[]];S.winner=null;S.notice='';S.screen='review';render()}
+}
+function sendQ(){var q=val('q');if(!q)return;S.pending=q;go('answer')}
+function ans(y){if(y)S.yes[S.turn].push(S.pending);else{S.no[S.turn].push(S.pending);S.turn=1-S.turn}S.pending='';go('review')}
+function sendG(){
+  var g=val('g');if(!g)return;
+  if(matches(g,S.secrets[1-S.turn])){
+    S.winner=S.turn;P.scores[S.turn]++;
+    P.history.unshift({date:Date.now(),names:[nm(0),nm(1)],secrets:S.secrets.slice(),winner:S.turn});save();go('result');
+  }else{S.notice='Λάθος μάντεψη του '+nm(S.turn)+'. Χάνει τη σειρά του!';S.turn=1-S.turn;go('review')}
+}
+function newGame(){S.secrets=['',''];S.step=0;S.winner=null;go('setup')}
+function resetAll(){if(confirm('Να διαγραφούν σκορ και ιστορικό;')){P.scores=[0,0];P.history=[];save();render()}}
+render();
+</script>
+</body>
+</html>

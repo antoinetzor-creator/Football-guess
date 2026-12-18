@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Μάντεψε Online">
+<meta name="theme-color" content="#1f6f43">
+<link rel="apple-touch-icon" id="icon" href="">
+<title>Μάντεψε τον Ποδοσφαιριστή – Online</title>
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#14201a;--mute:#5d6b62;--pitch:#1f6f43;--yes:#1f8a4c;--no:#d62828;--card-y:#f5c518;--line:#d9dfd6;--yesbg:#e3f3e8}
+@media (prefers-color-scheme:dark){:root{--bg:#101712;--card:#1a241d;--ink:#eef2ec;--mute:#9aa99f;--line:#2c3a30;--yesbg:#183423}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--pitch);color:#fff}
+header h1{font-size:17px;margin:0;font-weight:700}
+.ib{background:rgba(255,255,255,.18);border:0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:22px;cursor:pointer}
+.ib.ph{visibility:hidden}
+.score{display:flex;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.score div{flex:1;text-align:center;font-size:15px;color:var(--mute)}
+.score div.on{color:var(--pitch);font-weight:800}
+.score b{font-size:26px;min-width:90px;text-align:center;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:16px 14px 90px}
+h2{font-size:22px;margin:4px 0 14px}
+h3{font-size:16px;margin:18px 0 8px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px;margin:6px 0 12px}
+input:focus,textarea:focus{outline:2px solid var(--pitch);border-color:var(--pitch)}
+label{font-size:14px;color:var(--mute)}
+.btn{display:block;width:100%;font:inherit;font-weight:700;padding:15px;border:0;border-radius:12px;background:var(--pitch);color:#fff;cursor:pointer;margin:8px 0}
+.btn:disabled{opacity:.4}
+.btn.guess{background:var(--card-y);color:#241c00}
+.btn.ghost{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+.btn.danger{background:transparent;color:var(--no);border:1.5px solid var(--no)}
+.yes{display:flex;gap:10px;background:var(--yesbg);border-radius:12px;padding:11px 13px;margin:7px 0}
+.yes i{font-style:normal;color:var(--yes);font-weight:800}
+.mute{color:var(--mute);font-size:15px}
+.q{font-size:25px;font-weight:800;text-align:center;margin:36px 8px}
+.row{display:flex;gap:12px}
+.row .btn{padding:26px 0;font-size:24px}
+.btn.y{background:var(--yes)}.btn.n{background:var(--no)}
+.notice{background:var(--card-y);color:#241c00;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.trophy{font-size:64px;text-align:center;margin-top:24px}
+.modal{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;padding-top:env(safe-area-inset-top)}
+.rec{border-bottom:1px solid var(--line);padding:10px 0}
+.rec small{color:var(--mute)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.cols h3{margin:14px 0 4px}
+.yes.no{background:var(--nobg)}.yes.no i{color:var(--no)}
+.yes{font-size:15px}
+:root{--nobg:#fbe4e4}
+@media (prefers-color-scheme:dark){:root{--nobg:#3a1c1c}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;padding:9px 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.chip.used{opacity:.4}
+.lg{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.lg small{color:var(--mute)}
+.ty{color:var(--yes)}.tn{color:var(--no)}
+.st{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}.st td,.st th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}.st td:first-child{text-align:left;color:var(--mute)}
+details.rec summary{cursor:pointer}details.rec[open]{padding-bottom:8px}
+.fe{position:fixed;bottom:90px;font-size:42px;z-index:40;pointer-events:none;animation:fl 2.5s ease-out forwards}
+@keyframes fl{to{transform:translateY(-55vh) scale(1.4);opacity:0}}
+.emobar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);background:var(--card);border-top:1px solid var(--line);z-index:6}
+.emobar button{font-size:26px;background:none;border:0;padding:4px 10px;cursor:pointer}
+.banner{background:#f5c518;color:#241c00;padding:8px 14px;text-align:center;font-size:14px}
+.notice .btn{margin:10px 0 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="common.js?v=3"></script>
+<script>
+(function(){try{var c=document.createElement('canvas');c.width=c.height=180;var x=c.getContext('2d');x.fillStyle='#1f6f43';x.fillRect(0,0,180,180);x.font='110px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('⚽',90,98);document.getElementById('icon').href=c.toDataURL('image/png')}catch(e){}})();
+
+var PFX='fgreek-',CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',EMO=['👏','😂','😱','🔥','😅','⚽'];
+var G=null,peer=null,conn=null,H=[],myName='';
+var S={scr:'lobby',me:0,names:['',''],mySecret:'',ui:'review',sheet:false,hist:false,notice:'',draft:'',t:{},show:false,code:'',
+  pre:(location.hash||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,4),status:'',link:'ok',rep:0,rr:-1,timer:null,tries:0,resuming:false,resume:null};
+try{
+  H=JSON.parse(localStorage.getItem('fgo_h')||'[]').map(function(r){return r.me?{date:r.date,names:[r.me,r.opp],secrets:[r.mine,r.theirs],winner:r.winner===r.me?0:1}:r});
+  myName=localStorage.getItem('fgo_n')||'';
+  var sv=JSON.parse(localStorage.getItem('fgo_s')||'null');
+  if(sv&&sv.G&&Date.now()-sv.ts<10800000)S.resume=sv;
+}catch(e){}
+function save(){try{localStorage.setItem('fgo_h',JSON.stringify(H));localStorage.setItem('fgo_n',myName)}catch(e){}}
+function saveSess(){try{if(S.scr==='game'&&G)localStorage.setItem('fgo_s',JSON.stringify({code:S.code,me:S.me,names:S.names,G:G,mySecret:S.mySecret,rr:S.rr,ts:Date.now()}))}catch(e){}}
+function clearSess(){try{localStorage.removeItem('fgo_s')}catch(e){}S.resume=null}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function nm(i){return S.names[i]||(i===S.me?'Εσύ':'Αντίπαλος')}
+function tokens(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ς/g,'σ').split(/[^\p{L}\p{N}]+/u).filter(Boolean)}
+function matches(a,b){var x=tokens(a),y=tokens(b);if(!x.length||!y.length)return false;var sub=function(p,q){return p.every(function(t){return q.indexOf(t)>-1})};return sub(x,y)||sub(y,x)}
+function send(o){try{if(conn&&conn.open)conn.send(o)}catch(e){}}
+
+// ---------- Κατάσταση παιχνιδιού (κοινή και στους δύο) ----------
+function newG(p){return{ver:0,cu:0,stage:'secret',ready:[0,0],turn:0,sub:'idle',pending:'',yes:[[],[]],no:[[],[]],log:[],scores:p?p.scores:[0,0],round:p?p.round+1:0,winner:null,secs:['','']}}
+function canUndo(){return G&&G.stage==='play'&&G.sub==='idle'&&G.cu&&G.log.length&&G.log[G.log.length-1].by!==S.me}
+function ap(ev){
+  G.ver++;var v=G.ver;G.cu=0;
+  if(ev.k==='ready')G.ready[ev.p]=1;
+  else if(ev.k==='start'){G.stage='play';G.turn=ev.turn;G.sub='idle';S.ui='review';S.notice=''}
+  else if(ev.k==='q'){G.sub='q';G.pending=ev.text;if(G.turn!==S.me){SND.ask();buzz(40)}}
+  else if(ev.k==='a'){G.log.push({by:G.turn,q:G.pending,a:ev.yes});(ev.yes?G.yes:G.no)[G.turn].push(G.pending);if(!ev.yes)G.turn=1-G.turn;G.sub='idle';G.pending='';G.cu=1;S.ui='review';(ev.yes?SND.yes:SND.no)();buzz(ev.yes?30:[40,40,40])}
+  else if(ev.k==='undo'){var e=G.log.pop();if(e){(e.a?G.yes:G.no)[e.by].pop();G.turn=e.by;G.sub='q';G.pending=e.q}}
+  else if(ev.k==='g'){G.sub='g';G.pending=ev.text}
+  else if(ev.k==='gr'){
+    var g=G.turn;S.rep=0;
+    if(ev.ok){G.stage='result';G.winner=g;G.scores[g]++;G.secs[1-g]=ev.secret;G.sub='idle';
+      if(g===S.me){SND.win();buzz([60,40,60,40,120]);setTimeout(confetti,150)}else SND.lose()}
+    else{S.notice=g===S.me?'Λάθος μάντεψη! Χάνεις τη σειρά σου.':nm(g)+' δοκίμασε «'+G.pending+'», έκανε λάθος και χάνει τη σειρά του!';SND.no();G.turn=1-g;G.sub='idle';S.ui='review'}
+    G.pending='';
+  }
+  else if(ev.k==='final')G.secs[ev.p]=ev.secret;
+  else if(ev.k==='rematch'&&G.stage==='result'){G=newG(G);G.ver=v;S.mySecret='';S.rep=0;S.show=false;S.t={}}
+}
+function emit(ev){ap(ev);send({t:'ev',ev:ev,ver:G.ver});render();tick()}
+function tick(){
+  if(!G||S.scr!=='game')return;
+  if(conn&&conn.open){
+    if(G.stage==='secret'&&S.me===0&&G.ready[0]&&G.ready[1])return emit({k:'start',turn:G.round%2});
+    if(G.stage==='play'&&G.sub==='g'&&G.turn!==S.me&&!S.rep){S.rep=1;var ok=matches(G.pending,S.mySecret);return emit({k:'gr',ok:ok,secret:ok?S.mySecret:''})}
+    if(G.stage==='result'&&G.winner===S.me&&!G.secs[S.me])return emit({k:'final',p:S.me,secret:S.mySecret});
+  }
+  if(G.stage==='result'&&G.secs[0]&&G.secs[1]&&S.rr!==G.round)record();
+}
+function record(){
+  S.rr=G.round;var m=S.me,o=1-m,L=G.log;
+  var c=function(i,f){return L.filter(function(e){return e.by===i&&f(e)}).length},all=function(){return true},y=function(e){return e.a};
+  H.unshift({date:Date.now(),names:[nm(m),nm(o)],secrets:[G.secs[m],G.secs[o]],winner:G.winner===m?0:1,qs:[c(m,all),c(o,all)],yes:[c(m,y),c(o,y)],
+    log:L.map(function(e){return{by:e.by===m?0:1,q:e.q,a:e.a}})});
+  save();
+}
+
+// ---------- Σύνδεση ----------
+function randCode(){var c='';for(var i=0;i<4;i++)c+=CH[Math.floor(Math.random()*CH.length)];return c}
+function readName(){myName=val('nameIn')||myName||'Παίκτης';S.names=['',''];S.names[S.me]=myName;save()}
+function startSess(){if(!S.timer)S.timer=setInterval(heal,4000)}
+function leave(){
+  clearInterval(S.timer);S.timer=null;var c=conn,p=peer;conn=null;peer=null;
+  try{if(c)c.close()}catch(e){}try{if(p)p.destroy()}catch(e){}
+  S.scr='lobby';G=null;S.hist=false;S.sheet=false;S.link='ok';S.resuming=false;clearSess();render();
+}
+function fail(msg){leave();S.notice=msg;render()}
+function host(){
+  if(typeof Peer==='undefined')return fail('Δεν φόρτωσε η βιβλιοθήκη σύνδεσης. Έλεγξε το internet.');
+  S.me=0;readName();S.notice='';S.tries=0;S.code=randCode();G=newG();S.mySecret='';S.rr=-1;S.resuming=false;
+  S.status='Δημιουργία δωματίου…';S.scr='hosting';render();startSess();mkPeer();
+}
+function join(){
+  var code=val('codeIn').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4)return;
+  if(typeof Peer==='undefined')return fail('Δεν φόρτωσε η βιβλιοθήκη σύνδεσης. Έλεγξε το internet.');
+  S.me=1;readName();S.notice='';S.code=code;G=newG();S.mySecret='';S.rr=-1;S.resuming=false;
+  S.status='Σύνδεση στο δωμάτιο '+code+'…';S.scr='joining';render();startSess();mkPeer();
+  setTimeout(function(){if(S.scr==='joining')fail('Η σύνδεση άργησε πολύ. Έλεγξε τον κωδικό και δοκίμασε ξανά.')},20000);
+}
+function resume(){
+  var r=S.resume;if(!r)return;
+  if(typeof Peer==='undefined')return fail('Δεν φόρτωσε η βιβλιοθήκη σύνδεσης. Έλεγξε το internet.');
+  S.me=r.me;S.code=r.code;S.names=r.names;G=r.G;S.mySecret=r.mySecret||'';S.rr=r.rr;S.scr='game';S.link='retry';S.resuming=true;S.ui='review';
+  render();startSess();mkPeer();
+}
+function mkPeer(){
+  var p;
+  try{p=peer=S.me===0?new Peer(PFX+S.code):new Peer()}catch(e){return fail('Δεν ξεκίνησε η σύνδεση.')}
+  p.on('open',function(){if(S.me===1)dial();else{S.status='';render()}});
+  p.on('connection',function(c){if(S.me!==0)return;if(conn&&conn.open){c.close();return}wire(c)});
+  p.on('disconnected',function(){try{p.reconnect()}catch(e){}});
+  p.on('error',function(e){
+    if(e.type==='unavailable-id'){
+      if(S.scr==='hosting'&&!S.resuming){if(S.tries++<5){S.code=randCode();try{p.destroy()}catch(x){}mkPeer()}else fail('Δεν δημιουργήθηκε δωμάτιο. Δοκίμασε ξανά.')}
+      else{try{p.destroy()}catch(x){}}
+    }
+    else if(e.type==='peer-unavailable'){if(S.scr==='joining')fail('Δεν βρέθηκε δωμάτιο με αυτόν τον κωδικό.')}
+    else if(S.scr==='joining'||S.scr==='hosting'){if(['network','server-error','socket-error','socket-closed','disconnected'].indexOf(e.type)<0)fail('Σφάλμα σύνδεσης ('+e.type+').')}
+  });
+}
+function dial(){
+  if(!peer||peer.destroyed||!peer.open||(conn&&conn.open))return;
+  wire(peer.connect(PFX+S.code,{reliable:true}));
+}
+function wire(c){
+  var opened=function(){conn=c;S.link='ok';S.scr='game';send({t:'sync',G:G,name:S.names[S.me]});render();tick()};
+  if(c.open)opened();else c.on('open',opened);
+  c.on('data',onData);
+  c.on('close',function(){if(conn===c){S.link='retry';render()}});
+  c.on('error',function(){});
+}
+function heal(){
+  if(S.scr==='lobby'||!peer)return;
+  if(peer.destroyed){mkPeer();return}
+  if(peer.disconnected){try{peer.reconnect()}catch(e){}return}
+  if(S.me===1&&!(conn&&conn.open)&&peer.open)dial();
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.scr!=='lobby')heal()});
+window.addEventListener('online',function(){if(S.scr!=='lobby')heal()});
+
+function onData(m){
+  if(!m||!m.t||!G)return;
+  if(m.t==='sync'){
+    if(m.name)S.names[1-S.me]=String(m.name).slice(0,20);
+    if(m.G&&m.G.ver>G.ver){G=m.G;S.ui='review'}
+    else if(m.G&&m.G.ver<G.ver)send({t:'sync',G:G,name:S.names[S.me]});
+    render();tick();
+  }
+  else if(m.t==='ev'){ap(m.ev);if(m.ver!==G.ver)send({t:'sync',G:G,name:S.names[S.me]});render();tick()}
+  else if(m.t==='undoReq'){var e=G.log[G.log.length-1];if(e&&G.stage==='play'&&G.sub==='idle'&&G.cu&&e.by===S.me)emit({k:'undo'});else send({t:'undoNo'})}
+  else if(m.t==='undoNo'){S.notice='Δεν γίνεται αναίρεση: ο αντίπαλος έχει ήδη προχωρήσει.';render()}
+  else if(m.t==='emo'){floatEmo(String(m.e).slice(0,4));SND.emo()}
+}
+
+// ---------- Ενέργειες ----------
+function submitSecret(){var s=val('sec');if(!s)return;S.mySecret=s;S.t.sec='';emit({k:'ready',p:S.me})}
+function sendQ(){var q=val('q');if(!q)return;S.draft='';emit({k:'q',text:q})}
+function ans(y){emit({k:'a',yes:y})}
+function sendG(){var g=val('g');if(!g)return;S.t.g='';emit({k:'g',text:g})}
+function undo(){send({t:'undoReq'})}
+function newGame(){emit({k:'rematch'})}
+function ui(x){S.ui=x;render()}
+function emo(e){floatEmo(e);SND.emo();send({t:'emo',e:e})}
+function pickQ(c,i){S.draft=Q[c].q[i];S.sheet=false;S.ui='ask';render()}
+function shareRoom(){
+  var url=location.href.split('#')[0]+'#'+S.code,txt='Παίξε μαζί μου «Μάντεψε τον Ποδοσφαιριστή»! Κωδικός δωματίου: '+S.code;
+  if(navigator.share)navigator.share({text:txt,url:url}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(txt+' '+url);
+}
+function resetHist(){if(confirm('Να διαγραφεί το ιστορικό;')){H=[];save();render()}}
+
+// ---------- Οθόνες ----------
+function ph(){
+  if(S.scr!=='game'||!G)return S.scr;
+  if(G.stage==='secret')return G.ready[S.me]?'waitready':'secret';
+  if(G.stage==='result')return 'result';
+  var mine=G.turn===S.me;
+  if(G.sub==='q')return mine?'waitans':'answer';
+  if(G.sub==='g')return mine?'waitguess':'defend';
+  return mine?S.ui:'wait';
+}
+function secretBox(){return '<button class="btn ghost" onclick="S.show=!S.show;render()">'+(S.show?'Ο ποδοσφαιριστής μου: <b>'+esc(S.mySecret)+'</b>':'👁 Δείξε τον ποδοσφαιριστή μου')+'</button>'}
+function undoBtn(){return canUndo()?'<button class="btn ghost" onclick="undo()">↩ Αναίρεση της απάντησής μου</button>':''}
+function view(p){
+  var m=S.me,o=1-m,h='';
+  if(S.notice)h+='<div class="notice">'+esc(S.notice)+' <b onclick="S.notice=\'\';render()" style="float:right;cursor:pointer">OK</b></div>';
+  if(p==='lobby'){
+    if(S.resume)h+='<div class="notice"><b>Παιχνίδι σε εξέλιξη</b> (δωμάτιο '+esc(S.resume.code)+')<button class="btn" onclick="resume()">Συνέχεια</button><button class="btn ghost" onclick="clearSess();render()">Διαγραφή</button></div>';
+    h+='<h2>Παίξε online</h2><label>Το όνομά σου</label><input id="nameIn" maxlength="20" value="'+esc(myName)+'" placeholder="π.χ. Αντώνης">'
+     +'<button class="btn" onclick="host()">Φτιάξε δωμάτιο</button><h3>ή μπες σε δωμάτιο φίλου</h3><label>Κωδικός δωματίου</label>'
+     +'<input id="codeIn" maxlength="4" autocapitalize="characters" value="'+esc(S.pre)+'" style="text-transform:uppercase;letter-spacing:8px;text-align:center;font-size:26px">'
+     +'<button class="btn ghost" onclick="join()">Σύνδεση</button><a class="btn ghost" href="index.html" style="text-align:center;text-decoration:none;margin-top:24px">← Αρχικό μενού</a>';
+  }else if(p==='hosting'){
+    h+='<h2>Το δωμάτιό σου</h2>'+(S.status?'<p class="mute">'+esc(S.status)+'</p>':'<div class="code">'+S.code+'</div><p class="mute" style="text-align:center">Στείλε τον κωδικό στον φίλο σου. Μείνε σε αυτή τη σελίδα μέχρι να συνδεθεί.</p><button class="btn" onclick="shareRoom()">Κοινοποίηση κωδικού</button>')+'<button class="btn ghost" onclick="leave()">Ακύρωση</button>';
+  }else if(p==='joining'){
+    h+='<h2>Σύνδεση…</h2><p class="mute">'+esc(S.status)+'</p><button class="btn ghost" onclick="leave()">Ακύρωση</button>';
+  }else if(p==='secret'){
+    h+='<h2>Συνδέθηκες με '+esc(nm(o))+'</h2><label>Σκέψου έναν ποδοσφαιριστή (εν ενεργεία ή όχι)</label><input id="sec" type="password" autocomplete="off" value="'+esc(S.t.sec||'')+'" oninput="S.t.sec=this.value" placeholder="Ποδοσφαιριστής" enterkeyhint="done"><p class="mute">Το όνομα κρύβεται και δεν στέλνεται στον αντίπαλο.</p><button class="btn" onclick="submitSecret()">Έτοιμος</button>';
+  }else if(p==='waitready'){
+    h+='<h2>Περιμένω τον '+esc(nm(o))+'…</h2><p class="mute">Σκέφτεται ακόμα τον ποδοσφαιριστή του.</p>'+secretBox();
+  }else if(p==='review'){
+    h+='<h2>Σειρά σου!</h2>'+colsHTML(G.yes[m],G.no[m])+'<p class="mute">Πάτα το βελάκι πάνω δεξιά για την επόμενη ερώτηση.</p><button class="btn guess" onclick="ui(\'guess\')">ΜΑΝΤΕΨΕ</button>'+undoBtn();
+  }else if(p==='ask'){
+    h+='<h2>Κάνε την ερώτησή σου</h2><input id="q" value="'+esc(S.draft)+'" oninput="S.draft=this.value" placeholder="Γράψε ερώτηση ΝΑΙ/ΟΧΙ" enterkeyhint="send"><button class="btn" onclick="sendQ()">Αποστολή</button><button class="btn ghost" onclick="S.sheet=true;render()">💡 Έτοιμες ερωτήσεις</button>'+colsHTML(G.yes[m],G.no[m]);
+  }else if(p==='waitans'){
+    h+='<p class="mute" style="text-align:center;margin-top:20px">Η ερώτησή σου:</p><div class="q">«'+esc(G.pending)+'»</div><p class="mute" style="text-align:center">Περιμένω την απάντηση του '+esc(nm(o))+'…</p>';
+  }else if(p==='wait'){
+    h+='<h2>Σειρά του '+esc(nm(o))+'</h2><p class="mute">Περίμενε την ερώτησή του.</p>'+undoBtn()+secretBox();
+  }else if(p==='answer'){
+    h+='<p class="mute" style="text-align:center;margin-top:20px">Ο '+esc(nm(o))+' ρωτά:</p><div class="q">«'+esc(G.pending)+'»</div><div class="row"><button class="btn y" onclick="ans(true)">ΝΑΙ</button><button class="btn n" onclick="ans(false)">ΟΧΙ</button></div>'+secretBox();
+  }else if(p==='guess'){
+    h+='<h2>Ποιος είναι ο ποδοσφαιριστής;</h2><input id="g" value="'+esc(S.t.g||'')+'" oninput="S.t.g=this.value" placeholder="Όνομα ποδοσφαιριστή" enterkeyhint="done"><button class="btn" onclick="sendG()">Υποβολή</button><button class="btn ghost" onclick="ui(\'review\')">Πίσω</button><p class="mute">Αν κάνεις λάθος, χάνεις τη σειρά σου.</p>';
+  }else if(p==='waitguess'||p==='defend'){
+    h+='<h2>'+(p==='waitguess'?'Περιμένω…':'Ο '+esc(nm(o))+' προσπαθεί να μαντέψει!')+'</h2><p class="mute">'+(p==='waitguess'?'Ο '+esc(nm(o))+' ελέγχει τη μάντεψή σου.':'Έλεγχος της μάντεψης…')+'</p>';
+  }else if(p==='result'){
+    var win=G.winner===m;
+    h+='<div class="trophy">'+(win?'🏆':'😅')+'</div><h2 style="text-align:center">'+(win?'Κέρδισες!':'Νικητής: '+esc(nm(G.winner)))+'</h2><p style="text-align:center" class="mute">Εσύ σκεφτόσουν: <b>'+esc(S.mySecret)+'</b><br>'+esc(nm(o))+' σκεφτόταν: <b>'+esc(G.secs[o]||'…')+'</b></p><h3>Ιστορικό ερωτήσεων</h3>'+logHTML(G.log,[nm(0),nm(1)])+'<button class="btn" style="margin-top:18px" onclick="newGame()">Νέο παιχνίδι</button><button class="btn ghost" onclick="leave()">Έξοδος από το δωμάτιο</button>';
+  }
+  return h;
+}
+function histView(){
+  var HS=H.filter(function(r){return r.qs});
+  var h='<header><h1>Ιστορικό & στατιστικά</h1><button class="ib" onclick="S.hist=false;render()">✕</button></header><main>'+sndBtn();
+  if(HS.length)h+='<h3>Στατιστικά</h3>'+statsHTML(HS);
+  h+='<h3>Παιχνίδια</h3>'+(H.length?H.map(recHTML).join(''):'<p class="mute">Κανένα παιχνίδι ακόμα.</p>');
+  h+='<button class="btn danger" style="margin-top:24px" onclick="resetHist()">Διαγραφή ιστορικού</button>';
+  if(S.scr==='game')h+='<button class="btn ghost" onclick="leave()">Έξοδος από το δωμάτιο</button>';
+  return h+'</main>';
+}
+function render(){
+  var p=ph(),inG=S.scr==='game'&&G,m=S.me,o=1-m;
+  var arrow=p==='review'?'<button class="ib" onclick="ui(\'ask\')" aria-label="Επόμενη ερώτηση">➜</button>':'<button class="ib ph"></button>';
+  var h='<header><button class="ib" onclick="S.hist=true;render()" aria-label="Ιστορικό">🕘</button><h1>Μάντεψε – Online</h1>'+arrow+'</header>';
+  var playing=inG&&G.stage!=='secret';
+  if(playing){var on=G.stage==='play';
+    h+='<div class="score"><div class="'+(on&&G.turn===m?'on':'')+'">'+esc(nm(m))+'</div><b>'+G.scores[m]+' – '+G.scores[o]+'</b><div class="'+(on&&G.turn===o?'on':'')+'">'+esc(nm(o))+'</div></div>'}
+  if(inG&&!(conn&&conn.open))h+='<div class="banner">⚠️ Επανασύνδεση με τον αντίπαλο… κράτα τη σελίδα ανοιχτή</div>';
+  h+='<main>'+view(p)+'</main>';
+  if(playing)h+='<div class="emobar">'+EMO.map(function(e){return '<button onclick="emo(\''+e+'\')">'+e+'</button>'}).join('')+'</div>';
+  if(S.hist)h+='<div class="modal">'+histView()+'</div>';
+  if(S.sheet&&G)h+='<div class="modal">'+qSheetHTML(G.log.filter(function(e){return e.by===m}).map(function(e){return e.q}))+'</div>';
+  document.getElementById('app').innerHTML=h;
+  var f=document.getElementById('sec')||document.getElementById('q')||document.getElementById('g')||document.getElementById('codeIn');
+  if(f&&!S.sheet&&!S.hist){var fn={sec:submitSecret,q:sendQ,g:sendG,codeIn:join}[f.id];f.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();fn()}});if(f.id!=='codeIn'||!S.pre)setTimeout(function(){f.focus()},50)}
+  saveSess();
+}
+render();
+</script>
+</body>
+</html>
